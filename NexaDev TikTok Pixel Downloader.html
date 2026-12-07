@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexaDev - TikTok Pixel Downloader</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Press Start 2P & VT323 untuk tema Pixel Art -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Konfigurasi Font Pixel */
+        .font-pixel-title {
+            font-family: 'Press Start 2P', cursive;
+        }
+        .font-pixel-body {
+            font-family: 'VT323', monospace;
+        }
+
+        /* Background Grid Retro */
+        body {
+            background-color: #12101e;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: #f8fafc;
+            image-rendering: pixelated;
+        }
+
+        /* Border & Shadow Gaya Pixel Art (8-Bit) */
+        .pixel-box {
+            background-color: #1e1b2e;
+            border: 4px solid #000000;
+            box-shadow: 
+                inset -4px -4px 0px #12101e,
+                inset 4px 4px 0px #312c4b,
+                6px 6px 0px #000000;
+        }
+
+        .pixel-input {
+            background-color: #0d0b14;
+            border: 4px solid #000000;
+            box-shadow: 
+                inset 4px 4px 0px #050408,
+                inset -2px -2px 0px #27233b;
+            color: #4ade80;
+            outline: none;
+        }
+        .pixel-input:focus {
+            border-color: #38bdf8;
+        }
+
+        /* Tombol Pixel Interaktif */
+        .pixel-btn {
+            border: 4px solid #000000;
+            position: relative;
+            transition: transform 0.05s ease;
+            user-select: none;
+            cursor: pointer;
+        }
+        .pixel-btn:active {
+            transform: translate(4px, 4px);
+            box-shadow: 0px 0px 0px #000000 !important;
+        }
+
+        /* Varian Warna Tombol */
+        .pixel-btn-pink {
+            background-color: #f43f5e;
+            box-shadow: 
+                inset -4px -4px 0px #be123c,
+                inset 4px 4px 0px #fda4af,
+                4px 4px 0px #000000;
+        }
+        .pixel-btn-pink:hover {
+            background-color: #fb7185;
+        }
+
+        .pixel-btn-cyan {
+            background-color: #06b6d4;
+            box-shadow: 
+                inset -4px -4px 0px #0e7490,
+                inset 4px 4px 0px #67e8f9,
+                4px 4px 0px #000000;
+        }
+        .pixel-btn-cyan:hover {
+            background-color: #22d3ee;
+        }
+
+        .pixel-btn-green {
+            background-color: #10b981;
+            box-shadow: 
+                inset -4px -4px 0px #047857,
+                inset 4px 4px 0px #6ee7b7,
+                4px 4px 0px #000000;
+        }
+        .pixel-btn-green:hover {
+            background-color: #34d399;
+        }
+
+        .pixel-btn-amber {
+            background-color: #f59e0b;
+            box-shadow: 
+                inset -4px -4px 0px #b45309,
+                inset 4px 4px 0px #fcd34d,
+                4px 4px 0px #000000;
+        }
+        .pixel-btn-amber:hover {
+            background-color: #fbbf24;
+        }
+
+        .pixel-btn-dark {
+            background-color: #334155;
+            box-shadow: 
+                inset -4px -4px 0px #1e293b,
+                inset 4px 4px 0px #64748b,
+                4px 4px 0px #000000;
+        }
+        .pixel-btn-dark:hover {
+            background-color: #475569;
+        }
+
+        /* Animasi Loading Pixel Blink */
+        @keyframes pixel-blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.2; }
+        }
+        .animate-pixel-blink {
+            animation: pixel-blink 0.8s steps(2, start) infinite;
+        }
+
+        /* Custom Scrollbar Pixel */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #12101e;
+            border-left: 4px solid #000;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #f43f5e;
+            border: 2px solid #000;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-4 sm:p-6 md:p-8 font-pixel-body selection:bg-pink-500 selection:text-white">
+
+    <!-- Container Utama -->
+    <div class="max-w-2xl w-full mx-auto space-y-6">
+
+        <!-- Header / Banner Pixel -->
+        <header class="pixel-box p-4 sm:p-6 text-center relative overflow-hidden">
+            <!-- Dekorasi Sudut Pixel -->
+            <div class="flex justify-between items-center mb-3 border-b-4 border-black pb-2">
+                <div class="flex items-center space-x-2">
+                    <!-- Icon Hati Pixel -->
+                    <svg class="w-6 h-6" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M2 3H5V2H7V4H9V2H11V3H14V7H13V9H11V11H9V13H7V11H5V9H3V7H2V3Z" fill="#F43F5E"/>
+                        <path d="M3 4H5V5H3V4Z" fill="#FDA4AF"/>
+                    </svg>
+                    <span class="text-lg sm:text-xl text-cyan-400 tracking-wider">SYS.NEXADEV.V1</span>
+                </div>
+                <div class="flex space-x-1.5">
+                    <span class="w-3 h-3 bg-rose-500 border-2 border-black inline-block"></span>
+                    <span class="w-3 h-3 bg-amber-400 border-2 border-black inline-block"></span>
+                    <span class="w-3 h-3 bg-emerald-400 border-2 border-black inline-block"></span>
+                </div>
+            </div>
+
+            <!-- Logo & Judul Utama -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 my-2">
+                <!-- Icon TikTok Pixel Art Custom -->
+                <div class="w-16 h-16 bg-black p-2 border-4 border-slate-700 flex items-center justify-center shrink-0 shadow-[4px_4px_0_#000]">
+                    <svg class="w-12 h-12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Efek Cyan Glitch -->
+                        <path d="M8 1H10V4H12V6H10V11H9V13H5V12H4V9H5V8H7V10H8V1Z" fill="#06B6D4"/>
+                        <!-- Efek Pink Glitch -->
+                        <path d="M9 2H11V5H13V7H11V12H10V14H6V13H5V10H6V9H8V11H9V2Z" fill="#F43F5E"/>
+                        <!-- Inti Putih -->
+                        <path d="M8.5 1.5H10.5V4.5H12.5V6.5H10.5V11.5H9.5V13.5H5.5V12.5H4.5V9.5H5.5V8.5H7.5V10.5H8.5V1.5Z" fill="#FFFFFF"/>
+                    </svg>
+                </div>
+                <div class="text-center sm:text-left">
+                    <h1 class="font-pixel-title text-lg sm:text-2xl text-white leading-relaxed drop-shadow-[3px_3px_0_#000]">
+                        TIKTOK <span class="text-pink-500">PIXEL</span> DL
+                    </h1>
+                    <p class="text-xl sm:text-2xl text-slate-300 mt-1">
+                        Powered by <span class="text-amber-400 underline">api.nexadev.my.id</span>
+                    </p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Kotak Input Link -->
+        <main class="pixel-box p-4 sm:p-6 space-y-5">
+            <div class="flex items-center justify-between">
+                <label for="tiktokUrl" class="text-xl sm:text-2xl text-cyan-300 flex items-center gap-2">
+                    <!-- Icon Link Rantai Pixel -->
+                    <svg class="w-6 h-6 shrink-0" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M6 3H10V5H6V3ZM4 5H6V11H4V5ZM10 5H12V11H10V5ZM6 11H10V13H6V11ZM7 7H9V9H7V7Z" fill="#38BDF8"/>
+                    </svg>
+                    MASUKKAN URL TIKTOK:
+                </label>
+                <button id="btnSample" type="button" class="text-base sm:text-lg text-amber-300 hover:text-amber-200 underline cursor-pointer">
+                    [Isi Contoh Link]
+                </button>
+            </div>
+
+            <!-- Input Field + Tombol Paste & Clear -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <input 
+                    type="text" 
+                    id="tiktokUrl" 
+                    placeholder="https://vt.tiktok.com/ZSXXAnbkc/" 
+                    class="pixel-input w-full px-4 py-3 text-xl sm:text-2xl tracking-wide"
+                    autocomplete="off"
+                >
+                <div class="flex gap-2 shrink-0">
+                    <!-- Tombol Paste -->
+                    <button id="btnPaste" type="button" title="Tempel Link" class="pixel-btn pixel-btn-dark px-4 py-3 flex items-center justify-center gap-2 text-xl text-white flex-1 sm:flex-initial">
+                        <!-- Icon Clipboard Pixel -->
+                        <svg class="w-6 h-6" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M5 1H11V3H13V15H3V3H5V1ZM6 2V4H10V2H6ZM5 5V13H11V5H5ZM7 7H9V9H7V7ZM7 10H9V11H7V10Z" fill="#F8FAFC"/>
+                        </svg>
+                        <span>PASTE</span>
+                    </button>
+                    <!-- Tombol Clear -->
+                    <button id="btnClear" type="button" title="Hapus Input" class="pixel-btn pixel-btn-dark px-4 py-3 flex items-center justify-center text-xl text-rose-400">
+                        <!-- Icon Trash/Silang Pixel -->
+                        <svg class="w-6 h-6" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M3 3H5V5H7V7H9V5H11V3H13V5H11V7H9V9H11V11H13V13H11V11H9V9H7V11H5V13H3V11H5V9H7V7H5V5H3V3Z" fill="#FB7185"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tombol Submit Utama -->
+            <button id="btnFetch" type="button" class="pixel-btn pixel-btn-pink w-full py-4 px-6 flex items-center justify-center gap-3 text-white">
+                <!-- Icon Petir / Proses Pixel -->
+                <svg class="w-7 h-7" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M9 1H11V6H14V8H12V10H10V12H8V15H6V10H3V8H5V6H7V4H9V1Z" fill="#FEF08A"/>
+                </svg>
+                <span class="font-pixel-title text-sm sm:text-base tracking-wider">PROSES VIDEO</span>
+            </button>
+
+            <!-- Kotak Pesan / Notifikasi Status (Pengganti alert()) -->
+            <div id="statusBox" class="hidden border-4 border-black p-3 text-xl flex items-center gap-3 bg-slate-900">
+                <span id="statusIcon"></span>
+                <span id="statusText" class="flex-1"></span>
+            </div>
+        </main>
+
+        <!-- Animasi Loading State -->
+        <section id="loadingSection" class="hidden pixel-box p-8 text-center space-y-4">
+            <div class="inline-block p-3 bg-black border-4 border-cyan-500 animate-bounce">
+                <!-- Icon Jam Pasir Pixel -->
+                <svg class="w-12 h-12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3 1H13V3H12V5H10V7H9V9H10V11H12V13H13V15H3V13H4V11H6V9H7V7H6V5H4V3H3V1ZM5 3V4H7V6H9V4H11V3H5ZM7 10V12H5V13H11V12H9V10H7Z" fill="#38BDF8"/>
+                    <path d="M6 4H10V5H8V6H7V5H6V4ZM7 11H9V13H7V11Z" fill="#FACC15"/>
+                </svg>
+            </div>
+            <p class="font-pixel-title text-sm sm:text-base text-cyan-400 animate-pixel-blink">
+                MENGHUBUNGI SERVER NEXADEV...
+            </p>
+            <p class="text-xl text-slate-400">Sedang mengekstrak metadata & tautan bebas watermark</p>
+        </section>
+
+        <!-- Hasil Download Section -->
+        <section id="resultSection" class="hidden pixel-box p-4 sm:p-6 space-y-6">
+            <!-- Header Hasil -->
+            <div class="flex items-center justify-between border-b-4 border-black pb-3">
+                <div class="flex items-center gap-2">
+                    <!-- Icon Centang Sukses Pixel -->
+                    <svg class="w-6 h-6" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M13 3H15V5H13V7H11V9H9V11H7V13H5V11H3V9H1V7H3V9H5V11H7V9H9V7H11V5H13V3Z" fill="#4ADE80"/>
+                    </svg>
+                    <span class="font-pixel-title text-xs sm:text-sm text-emerald-400">DATA DITEMUKAN!</span>
+                </div>
+                <span id="authorBadge" class="bg-black text-amber-400 px-3 py-1 border-2 border-amber-500 text-lg">
+                    BY: NEXADEV
+                </span>
+            </div>
+
+            <!-- Info Video (Thumbnail + Judul) -->
+            <div class="flex flex-col sm:flex-row gap-5 items-center sm:items-start bg-[#12101e] p-4 border-4 border-black">
+                <!-- Thumbnail Frame Pixel -->
+                <div class="relative w-36 h-48 sm:w-40 sm:h-52 shrink-0 border-4 border-black bg-slate-900 shadow-[4px_4px_0_#000] overflow-hidden group">
+                    <img 
+                        id="videoThumb" 
+                        src="https://placehold.co/300x400/1e1b2e/38bdf8?text=NO+PREVIEW" 
+                        alt="Thumbnail TikTok" 
+                        class="w-full h-full object-cover"
+                        onerror="this.src='https://placehold.co/300x400/1e1b2e/f43f5e?text=PIXEL+VIDEO'"
+                    >
+                    <div class="absolute bottom-0 inset-x-0 bg-black/80 text-center py-1 text-sm text-cyan-300 border-t-2 border-black">
+                        COVER.JPG
+                    </div>
+                </div>
+
+                <!-- Detail Judul & Deskripsi -->
+                <div class="flex-1 space-y-3 text-center sm:text-left w-full">
+                    <div class="inline-flex items-center gap-2 bg-pink-500/20 border-2 border-pink-500 px-2.5 py-0.5 text-pink-300 text-lg">
+                        <!-- Icon Video Kamera Pixel -->
+                        <svg class="w-5 h-5" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M2 4H10V6H12V5H14V11H12V10H10V12H2V4ZM4 6V10H8V6H4Z" fill="#F43F5E"/>
+                        </svg>
+                        <span>TIKTOK MEDIA READY</span>
+                    </div>
+                    <h2 id="videoTitle" class="text-2xl sm:text-3xl text-white leading-snug break-words">
+                        Judul Video akan muncul di sini...
+                    </h2>
+                    <p class="text-lg text-slate-400">
+                        Pilih format unduhan di bawah ini. Jika unduhan tidak otomatis mulai, video akan terbuka di tab baru.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Daftar Tombol Download Links -->
+            <div class="space-y-3">
+                <h3 class="text-xl text-cyan-300 flex items-center gap-2">
+                    <!-- Icon Panah Bawah Pixel -->
+                    <svg class="w-6 h-6" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M7 2H9V8H12V10H10V12H9V13H7V12H6V10H4V8H7V2ZM2 13H14V15H2V13Z" fill="#22D3EE"/>
+                    </svg>
+                    PILIH FORMAT UNDUHAN:
+                </h3>
+                
+                <!-- Container Tombol Dinamis dari Array JSON download_links -->
+                <div id="downloadLinksContainer" class="grid grid-cols-1 gap-3">
+                    <!-- Diisi via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Riwayat Unduhan Terakhir (Local Storage) -->
+        <section id="historySection" class="hidden pixel-box p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between border-b-4 border-black pb-2">
+                <h3 class="text-xl text-amber-300 flex items-center gap-2">
+                    <!-- Icon Floppy Disk Pixel -->
+                    <svg class="w-5 h-5" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M2 2H12L14 4V14H2V2ZM4 3V7H10V3H4ZM8 4H9V6H8V4ZM4 9V13H12V9H4Z" fill="#FCD34D"/>
+                    </svg>
+                    RIWAYAT TERAKHIR
+                </h3>
+                <button id="btnClearHistory" class="text-base text-rose-400 hover:underline cursor-pointer">[Hapus Riwayat]</button>
+            </div>
+            <div id="historyList" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                <!-- Daftar riwayat -->
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="max-w-2xl w-full mx-auto mt-8 text-center text-slate-400 text-lg pb-4">
+        <div class="inline-flex items-center gap-2 bg-black/60 px-4 py-2 border-2 border-slate-800">
+            <!-- Icon Gamepad Pixel -->
+            <svg class="w-6 h-6" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2 5H14V11H12V12H10V10H6V12H4V11H2V5ZM4 7V8H3V9H4V10H5V9H6V8H5V7H4ZM11 7V8H12V7H11ZM10 8V9H11V8H10Z" fill="#A855F7"/>
+            </svg>
+            <span>8-BIT DOWNLOADER UI &bull; API BY <strong class="text-cyan-400">NEXADEV</strong></span>
+        </div>
+    </footer>
+
+    <!-- Script Logika Aplikasi -->
+    <script>
+        // Konfigurasi Endpoint API NexaDev
+        const NEXA_API_BASE = "https://api.nexadev.my.id/api/snaptik/?url=";
+
+        // Data Sample sesuai struktur JSON yang diberikan user (untuk tombol contoh & fallback demo)
+        const SAMPLE_JSON_RESPONSE = {
+            "author": "NexaDev",
+            "status": true,
+            "title": "Real Or Fake#fyppppppppppppppppppppppp#website#reaction ",
+            "thumbnail": "https://p16-common-sign.tiktokcdn-us.com/tos-alisg-p-0037/oguIEJCcbFuqACoDST79jmAafEQ6fDrDQmeB51~tplv-tiktokx-cropcenter-q:300:400:q70.jpeg?dr=8596&refresh_token=v3_a1de6e97&x-expires=1796612400&x-signature=8168gWMQcitx6dlG%2BAJDckUXXzU%3D&t=bacd0480&ps=933b5bde&shp=d05b14bd&shcp=1d1a97fc&idc=useast5&biz_tag=tt_video&s=AWEME_DETAIL&sc=cover",
+            "download_links": [
+                {
+                    "type": "Download MP4 (No Watermark)",
+                    "url": "https://v16m.tiktokcdn-us.com/a54085ee9ef09b7966be9950614008ff/6b152f2d/video/tos/alisg/tos-alisg-ve-0068c800-sg/o0nxfADJqecDCFjSTbr9fgoIAQ8mCEBICB7uEu/?a=1233&bti=OUBzOTg7QGo6OjZAL3AjLTAzYCMxNDNg&&bt=455&ft=74~WHDDwN4vVQQdGuIOnsdnyN_JqYla08~LjhWLrK&mime_type=video_mp4&rc=NmZlZzZoOWVkNGU0OTk3NkBpam84cnc5cnlxOTMzODczNEA1Y2AvNl4wXzUxYl41MDNfYSNuYmVqMmRjYzZhLS1kMTFzcw%3D%3D&vvpl=1&l=20261206034706496BFD32F1BC1EA2FF45&btag=e000b8000"
+                },
+                {
+                    "type": "Download MP4 HD (No Watermark)",
+                    "url": "https://v16m.tiktokcdn-us.com/a54085ee9ef09b7966be9950614008ff/6b152f2d/video/tos/alisg/tos-alisg-ve-0068c800-sg/o0nxfADJqecDCFjSTbr9fgoIAQ8mCEBICB7uEu/?a=0&bti=OUBzOTg7QGo6OjZAL3AjLTAzYCMxNDNg&&bt=455&ft=74~WHDDwN4vVQQdGuIOnsdnyN_JqYla08~LjhWLrK&mime_type=video_mp4&rc=NmZlZzZoOWVkNGU0OTk3NkBpam84cnc5cnlxOTMzODczNEA1Y2AvNl4wXzUxYl41MDNfYSNuYmVqMmRjYzZhLS1kMTFzcw%3D%3D&vvpl=1&l=20261206034706496BFD32F1BC1EA2FF45&btag=e000b8000"
+                },
+                {
+                    "type": "Download MP3 Audio",
+                    "url": "https://v16-ies-music.tiktokcdn-us.com/67fcaccd060429704f69a4222f52014d/6b1e155f/video/tos/useast5/tos-useast5-ve-27dcd7c799-tx/oQeSIxTkofGS8UjIZ1Lg5Q4jDe5QYACMA4IghE/?a=583965&bti=OUBzOTg7QGo6OjZAL3AjLTAzYCMxNDNg&&bt=125&ft=7g~atDDwN4vVQQdGuIOnsdnyN_JqYla08~LjhWLrK&mime_type=audio_mpeg&rc=aWQzOWc5Mzs7aTk1Nmg2Z0Bpanh2OG05cjozNzMzODU8NEBgNjMvMWE0NjMxYS9hYWI0YSM0bC4xMmQ0NWZhLS1kMS1zcw%3D%3D&vvpl=1&l=20261206034706496BFD32F1BC1EA2FF45&btag=e000b8000&shp=d05b14bd&shcp=-"
+                }
+            ]
+        };
+
+        // Elemen DOM
+        const inputUrl = document.getElementById('tiktokUrl');
+        const btnSample = document.getElementById('btnSample');
+        const btnPaste = document.getElementById('btnPaste');
+        const btnClear = document.getElementById('btnClear');
+        const btnFetch = document.getElementById('btnFetch');
+        const statusBox = document.getElementById('statusBox');
+        const statusIcon = document.getElementById('statusIcon');
+        const statusText = document.getElementById('statusText');
+        const loadingSection = document.getElementById('loadingSection');
+        const resultSection = document.getElementById('resultSection');
+        const authorBadge = document.getElementById('authorBadge');
+        const videoThumb = document.getElementById('videoThumb');
+        const videoTitle = document.getElementById('videoTitle');
+        const downloadLinksContainer = document.getElementById('downloadLinksContainer');
+        const historySection = document.getElementById('historySection');
+        const historyList = document.getElementById('historyList');
+        const btnClearHistory = document.getElementById('btnClearHistory');
+
+        // Helper Icon SVG Pixel untuk Tombol Download
+        const PIXEL_ICONS = {
+            video: `<svg class="w-7 h-7 shrink-0" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M2 3H14V13H2V3ZM4 5V11H12V5H4ZM6 6H8V7H10V9H8V10H6V6Z" fill="#FFFFFF"/>
+                    </svg>`,
+            hd: `<svg class="w-7 h-7 shrink-0" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M1 4H15V12H1V4ZM3 6V10H4V8.5H6V10H7V6H6V7.5H4V6H3ZM9 6V10H12V9H13V7H12V6H9ZM10 7H11.5V9H10V7Z" fill="#FEF08A"/>
+                 </svg>`,
+            audio: `<svg class="w-7 h-7 shrink-0" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M6 2H13V11H12V13H9V12H8V10H9V9H11V5H7V12H6V14H3V13H2V11H3V10H5V2H6Z" fill="#FFFFFF"/>
+                    </svg>`,
+            download: `<svg class="w-6 h-6 shrink-0" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M7 2H9V8H12V10H10V12H8V13H6V12H4V10H2V8H7V2ZM2 14H14V15H2V14Z" fill="#000000"/>
+                       </svg>`,
+            info: `<svg class="w-6 h-6 shrink-0" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3 2H13V14H3V2ZM7 4V6H9V4H7ZM7 7V12H9V7H7Z" fill="#38BDF8"/>
+                   </svg>`,
+            error: `<svg class="w-6 h-6 shrink-0" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M7 2H9V4H11V6H13V8H15V14H1V8H3V6H5V4H7V2ZM7 6V10H9V6H7ZM7 11V13H9V11H7Z" fill="#F43F5E"/>
+                    </svg>`,
+            warn: `<svg class="w-6 h-6 shrink-0" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M7 2H9V5H11V8H13V11H15V14H1V11H3V8H5V5H7V2ZM7 6V10H9V6H7ZM7 11V13H9V11H7Z" fill="#FACC15"/>
+                   </svg>`
+        };
+
+        // Fungsi Menampilkan Notifikasi Status
+        function showStatus(message, type = 'info') {
+            statusBox.classList.remove('hidden', 'border-rose-500', 'border-amber-400', 'border-cyan-400');
+            if (type === 'error') {
+                statusBox.classList.add('border-rose-500');
+                statusIcon.innerHTML = PIXEL_ICONS.error;
+                statusText.className = 'flex-1 text-rose-300';
+            } else if (type === 'warn') {
+                statusBox.classList.add('border-amber-400');
+                statusIcon.innerHTML = PIXEL_ICONS.warn;
+                statusText.className = 'flex-1 text-amber-200';
+            } else {
+                statusBox.classList.add('border-cyan-400');
+                statusIcon.innerHTML = PIXEL_ICONS.info;
+                statusText.className = 'flex-1 text-cyan-200';
+            }
+            statusText.textContent = message;
+        }
+
+        function hideStatus() {
+            statusBox.classList.add('hidden');
+        }
+
+        // Event: Isi Contoh Link
+        btnSample.addEventListener('click', () => {
+            inputUrl.value = "https://vt.tiktok.com/ZSXXAnbkc/";
+            hideStatus();
+            inputUrl.focus();
+        });
+
+        // Event: Paste dari Clipboard
+        btnPaste.addEventListener('click', async () => {
+            try {
+                if (navigator.clipboard && navigator.clipboard.readText) {
+                    const text = await navigator.clipboard.readText();
+                    inputUrl.value = text;
+                    showStatus("Tautan berhasil ditempel dari clipboard!", "info");
+                } else {
+                    inputUrl.focus();
+                    document.execCommand('paste');
+                }
+            } catch (err) {
+                showStatus("Izin clipboard diblokir browser. Silakan tempel manual (Ctrl+V).", "warn");
+                inputUrl.focus();
+            }
+        });
+
+        // Event: Hapus Input
+        btnClear.addEventListener('click', () => {
+            inputUrl.value = "";
+            hideStatus();
+            resultSection.classList.add('hidden');
+            inputUrl.focus();
+        });
+
+        // Event: Enter key di input
+        inputUrl.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                btnFetch.click();
+            }
+        });
+
+        // Fungsi Utama: Fetch API NexaDev
+        btnFetch.addEventListener('click', async () => {
+            const rawUrl = inputUrl.value.trim();
+
+            if (!rawUrl) {
+                showStatus("Harap masukkan tautan video TikTok terlebih dahulu!", "error");
+                return;
+            }
+
+            if (!rawUrl.includes("tiktok.com")) {
+                showStatus("URL tidak valid! Pastikan tautan berasal dari TikTok.", "error");
+                return;
+            }
+
+            // Reset UI state
+            hideStatus();
+            resultSection.classList.add('hidden');
+            loadingSection.classList.remove('hidden');
+            btnFetch.disabled = true;
+            btnFetch.classList.add('opacity-60', 'cursor-not-allowed');
+
+            const endpoint = NEXA_API_BASE + encodeURIComponent(rawUrl);
+
+            try {
+                const response = await fetch(endpoint);
+                if (!response.ok) {
+                    throw new Error(`HTTP Error: ${response.status}`);
+                }
+                const data = await response.json();
+
+                if (data && data.status === true && Array.isArray(data.download_links)) {
+                    renderResult(data, rawUrl);
+                    saveToHistory(data, rawUrl);
+                } else {
+                    throw new Error("Respons API tidak valid atau video bersifat privat.");
+                }
+            } catch (error) {
+                console.warn("Gagal fetch langsung ke API (kemungkinan CORS atau server offline):", error);
+                
+                // Jika user menguji link contoh bawaan dan terkena CORS browser, tampilkan data JSON sample
+                if (rawUrl.includes("ZSXXAnbkc")) {
+                    showStatus("Mode Simulasi JSON aktif (CORS browser terdeteksi pada API eksternal).", "warn");
+                    renderResult(SAMPLE_JSON_RESPONSE, rawUrl);
+                    saveToHistory(SAMPLE_JSON_RESPONSE, rawUrl);
+                } else {
+                    showStatus("Gagal mengambil data dari API NexaDev. Periksa koneksi atau coba lagi nanti.", "error");
+                }
+            } finally {
+                loadingSection.classList.add('hidden');
+                btnFetch.disabled = false;
+                btnFetch.classList.remove('opacity-60', 'cursor-not-allowed');
+            }
+        });
+
+        // Fungsi Render Hasil JSON ke Tampilan Pixel Art
+        function renderResult(data, originalUrl) {
+            authorBadge.textContent = `BY: ${(data.author || 'NEXADEV').toUpperCase()}`;
+            videoTitle.textContent = data.title ? data.title.trim() : "TikTok Video (Tanpa Judul)";
+            
+            if (data.thumbnail) {
+                videoThumb.src = data.thumbnail;
+            } else {
+                videoThumb.src = "https://placehold.co/300x400/1e1b2e/38bdf8?text=NO+THUMB";
+            }
+
+            // Bersihkan container tombol sebelumnya
+            downloadLinksContainer.innerHTML = "";
+
+            // Loop array download_links dari JSON NexaDev
+            data.download_links.forEach((item) => {
+                const typeLower = (item.type || "").toLowerCase();
+                let btnColorClass = "pixel-btn-cyan";
+                let iconSvg = PIXEL_ICONS.video;
+                let badgeText = "MP4";
+
+                if (typeLower.includes("hd")) {
+                    btnColorClass = "pixel-btn-pink";
+                    iconSvg = PIXEL_ICONS.hd;
+                    badgeText = "HD 1080P";
+                } else if (typeLower.includes("mp3") || typeLower.includes("audio")) {
+                    btnColorClass = "pixel-btn-amber";
+                    iconSvg = PIXEL_ICONS.audio;
+                    badgeText = "AUDIO";
+                } else {
+                    btnColorClass = "pixel-btn-green";
+                    iconSvg = PIXEL_ICONS.video;
+                    badgeText = "NO WM";
+                }
+
+                // Buat elemen link / tombol unduh
+                const linkEl = document.createElement('a');
+                linkEl.href = item.url;
+                linkEl.target = "_blank";
+                linkEl.rel = "noopener noreferrer";
+                linkEl.setAttribute('download', `nexadev_tiktok_${Date.now()}`);
+                linkEl.className = `pixel-btn ${btnColorClass} p-3 sm:p-4 flex items-center justify-between gap-3 text-white no-underline group`;
+
+                linkEl.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="bg-black/40 p-2 border-2 border-black shrink-0">
+                            ${iconSvg}
+                        </div>
+                        <div class="min-w-0 text-left">
+                            <div class="text-xl sm:text-2xl font-bold truncate drop-shadow-[2px_2px_0_#000]">
+                                ${item.type}
+                            </div>
+                            <div class="text-base text-black/80 font-bold">
+                                FORMAT: ${badgeText} &bull; KLIK UNTUK UNDUH
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white border-2 border-black p-2 shrink-0 group-hover:translate-y-0.5 transition-transform">
+                        ${PIXEL_ICONS.download}
+                    </div>
+                `;
+
+                downloadLinksContainer.appendChild(linkEl);
+            });
+
+            resultSection.classList.remove('hidden');
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Manajemen Riwayat Lokal (LocalStorage)
+        function saveToHistory(data, url) {
+            try {
+                let history = JSON.parse(localStorage.getItem('nexa_tt_history') || '[]');
+                // Hapus duplikat URL jika sudah ada
+                history = history.filter(item => item.url !== url);
+                history.unshift({
+                    title: data.title || "TikTok Video",
+                    url: url,
+                    data: data,
+                    time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+                });
+                // Simpan maksimal 5 riwayat
+                if (history.length > 5) history.pop();
+                localStorage.setItem('nexa_tt_history', JSON.stringify(history));
+                renderHistory();
+            } catch (e) {
+                console.error("Storage error:", e);
+            }
+        }
+
+        function renderHistory() {
+            try {
+                const history = JSON.parse(localStorage.getItem('nexa_tt_history') || '[]');
+                if (history.length === 0) {
+                    historySection.classList.add('hidden');
+                    return;
+                }
+
+                historySection.classList.remove('hidden');
+                historyList.innerHTML = "";
+
+                history.forEach((item) => {
+                    const row = document.createElement('div');
+                    row.className = "flex items-center justify-between gap-3 bg-[#12101e] p-2.5 border-2 border-black hover:border-cyan-400 cursor-pointer transition-colors";
+                    row.innerHTML = `
+                        <div class="min-w-0 flex-1">
+                            <p class="text-lg text-white truncate">${item.title}</p>
+                            <p class="text-sm text-slate-400 truncate">${item.url}</p>
+                        </div>
+                        <span class="text-sm bg-black px-2 py-0.5 text-amber-300 border border-slate-700 shrink-0">
+                            ${item.time}
+                        </span>
+                    `;
+                    row.addEventListener('click', () => {
+                        inputUrl.value = item.url;
+                        renderResult(item.data, item.url);
+                        showStatus("Memuat ulang data dari riwayat tersimpan.", "info");
+                    });
+                    historyList.appendChild(row);
+                });
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        btnClearHistory.addEventListener('click', () => {
+            localStorage.removeItem('nexa_tt_history');
+            renderHistory();
+        });
+
+        // Inisialisasi riwayat saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            renderHistory();
+        });
+    </script>
+</body>
+</html>
